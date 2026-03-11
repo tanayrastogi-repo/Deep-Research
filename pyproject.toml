@@ -1,0 +1,10 @@
+[project]
+name = "deep-research"
+version = "0.1.0"
+description = "Deep-research agent for research and development"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph-cli[inmem]>=0.4.15",
+    "marimo[recommended]>=0.20.4",
+]
