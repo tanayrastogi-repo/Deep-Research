@@ -24,8 +24,8 @@ def _(mo):
 @app.cell
 def _():
     ## Configuration
-    max_concurrent_research_units = 3
-    max_researcher_iterations = 3
+    max_concurrent_research_units = 1
+    max_researcher_iterations = 1
     return max_concurrent_research_units, max_researcher_iterations
 
 
@@ -376,9 +376,27 @@ def _(RESEARCHER_INSTRUCTIONS, tavily_search, think_tool):
         "description": "Delegate research to the sub-agent researcher. Only give this researcher one topic at a time.",
         "system_prompt": RESEARCHER_INSTRUCTIONS.format(date=current_date),
         "tools": [tavily_search, think_tool],
-        "model": ChatOllama(model="qwen3.5:397b-cloud")
+        "model": ChatOllama(model="qwen3.5:9b")
     }
     return ChatOllama, research_sub_agent
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## TESTING sub agents
+    ```python
+    from langchain.agents import create_agent
+
+    test_subagent = create_agent(
+        model=ChatOllama(model="qwen3.5:9b"),
+        tools=[tavily_search, think_tool],
+        system_prompt=RESEARCHER_INSTRUCTIONS.format(date=current_date),
+        name="test-sub-agent"
+    )
+    ```
+    """)
+    return
 
 
 @app.cell(hide_code=True)
@@ -414,7 +432,7 @@ def _(
 @app.cell
 def _(ChatOllama):
     # Model Gemini 3 
-    model = ChatOllama(model="qwen3.5:397b-cloud")
+    model = ChatOllama(model="qwen3.5:cloud")
     return (model,)
 
 
@@ -435,7 +453,7 @@ def _(INSTRUCTIONS, mo, model, research_sub_agent, tavily_search, think_tool):
     return (deep_research_agent,)
 
 
-@app.cell
+@app.cell(disabled=True)
 def _(deep_research_agent, format_messages):
     result = deep_research_agent.invoke(
         {
@@ -451,7 +469,7 @@ def _(deep_research_agent, format_messages):
     return (result,)
 
 
-@app.cell
+@app.cell(disabled=True)
 def _(mo, result):
     from deepagents.backends.utils import file_data_to_string
 
